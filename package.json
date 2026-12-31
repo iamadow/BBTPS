@@ -1,0 +1,19 @@
+{
+  "name": "bafana-tuckshop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bafana Tuckshop POS and store management",
+  "type": "commonjs",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "build": "node server/build.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
