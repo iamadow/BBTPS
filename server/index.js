@@ -1,13 +1,14 @@
 const express = require('express');
-const path = require('node:path');
 const { createApiApp } = require('./api');
 const { root, files } = require('./frontend');
 
 const app = createApiApp();
-app.get('/', (req, res) => res.sendFile(path.join(root, 'index.html')));
-for (const file of files) {
-  app.get(`/${file}`, (req, res) => res.sendFile(path.join(root, file)));
-}
+const frontendPaths = new Set(['/', ...files.map(file => `/${file}`)]);
+const serveFrontend = express.static(root);
+app.use((req, res, next) => {
+  if (!frontendPaths.has(req.path)) return next();
+  return serveFrontend(req, res, next);
+});
 
 if (require.main === module) {
   const port = process.env.PORT || 3000;
