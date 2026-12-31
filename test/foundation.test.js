@@ -53,12 +53,23 @@ test('shop data APIs require authentication and use optimistic versions', async 
       Object.assign(data, next);
       return version;
     },
-    migrateShopData: async () => null
+    migrateShopData: async migrated => {
+      Object.assign(data, migrated);
+      version++;
+      return version;
+    }
   };
   try {
     await withServer(createApiApp(async () => {}, store), async base => {
       const denied = await fetch(`${base}/api/data`);
       assert.equal(denied.status, 401);
+
+      const badLogin = await fetch(`${base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'shop-owner', password: 'wrong-password' })
+      });
+      assert.equal(badLogin.status, 401);
 
       const login = await fetch(`${base}/api/auth/login`, {
         method: 'POST',
@@ -67,6 +78,13 @@ test('shop data APIs require authentication and use optimistic versions', async 
       });
       assert.equal(login.status, 200);
       const cookie = login.headers.get('set-cookie').split(';')[0];
+
+      const crossOrigin = await fetch(`${base}/api/data`, {
+        method: 'PUT',
+        headers: { Cookie: cookie, Origin: 'https://attacker.example', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version: 1, data })
+      });
+      assert.equal(crossOrigin.status, 403);
 
       const loaded = await fetch(`${base}/api/data`, { headers: { Cookie: cookie } });
       assert.equal(loaded.status, 200);
@@ -86,6 +104,14 @@ test('shop data APIs require authentication and use optimistic versions', async 
         body: JSON.stringify({ version: 1, data })
       });
       assert.equal(stale.status, 409);
+
+      const migrated = await fetch(`${base}/api/data/migrate`, {
+        method: 'POST',
+        headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data })
+      });
+      assert.equal(migrated.status, 200);
+      assert.equal((await migrated.json()).version, 3);
     });
   } finally {
     for (const [key, value] of Object.entries({

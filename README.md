@@ -16,7 +16,7 @@ The first authenticated visit creates the shop data table in PostgreSQL. All pro
 Set the project root to the repository root and configure `DATABASE_URL`, `SHOP_USERNAME`, `SHOP_PASSWORD`, and `SESSION_SECRET` as sensitive environment variables for the intended Vercel environments. Deploy over HTTPS and check `/api/health`. The build copies frontend files to the static output; `/api/health` and the authenticated data APIs are serverless functions. Never commit deployment secrets.
 
 ## Import data from the old version
-Sign in on a browser profile that contains the previous app's data and open Settings. Choose **Import existing data** to upload its records to the database. Import is accepted only once and only while the online shop has no records. After a successful import, the two legacy browser-storage entries are removed from that browser. Repeat only if you had separate records in other browsers/devices, and do so before adding online records; the import cannot merge into a non-empty shop. Customer and business records are sensitive.
+Sign in on a browser profile that contains the previous app's data and open Settings. Choose **Import existing data** to upload its records to the database. The built-in import accepts one browser profile, only once, and only while the online shop has no records. After a successful import, the two legacy browser-storage entries are removed from that browser. It does not merge multiple profiles; customer and business records are sensitive.
 
 ## Pages
 - `index.html` — dashboard

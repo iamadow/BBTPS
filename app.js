@@ -37,10 +37,11 @@ const save=data=>{
       body:JSON.stringify({data:snapshot,version:dataVersion})
     });
     if(response.status===401){location.replace('login.html');return}
-    if(response.status===409){toast('Data changed on another device. Reload this page before continuing.');return}
+    if(response.status===409){toast('Data changed on another device. Reload this page before continuing.');return false}
     if(!response.ok)throw new Error('Could not save shop data to the server.');
     dataVersion=(await response.json()).version;
-  }).catch(error=>toast(error.message));
+    return true;
+  }).catch(error=>{toast(error.message);return false});
   return saveQueue;
 };
 const money=n=>'R'+Number(n||0).toFixed(2);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function toast(m){let e=document.getElementById('toast');if(e){e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400)}}function icons(){if(window.lucide)lucide.createIcons()}document.addEventListener('DOMContentLoaded',()=>{let t=document.getElementById('today');if(t)t.textContent=new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'short'});icons()});function status(p){if(p.expiry&&new Date(p.expiry+'T23:59:59')<new Date())return'Expired';return Number(p.qty)<=Number(p.low)?'Low stock':'In stock'}function renderDashboard(){let d=db(),low=d.products.filter(p=>+p.qty<=+p.low);statProducts.textContent=d.products.length;statLow.textContent=low.length;statCustomers.textContent=d.customers.length;statCredit.textContent=money(d.credits.filter(c=>!c.paid).reduce((s,c)=>s+c.amount,0));lowStockList.className=low.length?'product-list':'list-card empty-state';lowStockList.innerHTML=low.length?low.slice(0,5).map(rowProduct).join(''):'<i data-lucide="package-check"></i><b>You are all caught up</b><span>Low-stock products will appear here.</span>';icons()}let filter='all';function setFilter(f,b){filter=f;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderProducts()}function rowProduct(p){let st=status(p);return `<div class="product-row">${p.image?`<img class="product-thumb" src="${p.image}">`:'<div class="product-placeholder"><i data-lucide="package"></i></div>'}<div class="product-info"><b>${esc(p.name)}</b><small>${esc(p.barcode||'No barcode')} · ${p.qty} in stock · <span class="badge ${st==='Expired'?'danger':st==='Low stock'?'warn':''}">${st}</span></small><div class="row-actions"><button class="mini-action" onclick="location.href='add-product.html?id=${p.id}'">Edit</button><button class="mini-action" onclick="delProduct('${p.id}')">Delete</button></div></div><div class="product-price">${money(p.price)}</div></div>`}function renderProducts(){let d=db(),q=(document.getElementById('productSearch')?.value||new URLSearchParams(location.search).get('q')||'').toLowerCase(),a=d.products.filter(p=>(p.name+' '+p.barcode).toLowerCase().includes(q));if(filter==='low')a=a.filter(p=>+p.qty<=+p.low);if(filter==='expired')a=a.filter(p=>p.expiry&&new Date(p.expiry+'T23:59:59')<new Date());productCount.textContent=a.length+' products';productList.innerHTML=a.length?a.map(rowProduct).join(''):'<div class="list-card empty-state"><i data-lucide="package-open"></i><b>No products found</b><span>Add a product or change your search.</span><a class="primary-btn small" href="add-product.html">Add product</a></div>';icons()}function delProduct(id){if(confirm('Delete this product?')){let d=db();d.products=d.products.filter(p=>p.id!==id);save(d);renderProducts()}}function dataURL(file){return new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)})}function setupProduct(){let f=document.getElementById('productForm');if(!f)return;let id=new URLSearchParams(location.search).get('id'),old=id?db().products.find(p=>p.id===id):null;if(old){formHeading.textContent='Edit product';for(let [k,v] of Object.entries({productId:old.id,pName:old.name,pBarcode:old.barcode,pPrice:old.price,pCost:old.cost,pQty:old.qty,pLow:old.low,pExpiry:old.expiry,pCategory:old.category}))document.getElementById(k).value=v??'';if(old.image){imagePreview.src=old.image;imagePreview.hidden=false}}let code=new URLSearchParams(location.search).get('barcode');if(code)pBarcode.value=code;pImage.addEventListener('change',async e=>{if(e.target.files[0]){imagePreview.src=await dataURL(e.target.files[0]);imagePreview.hidden=false}});f.addEventListener('submit',async e=>{e.preventDefault();let d=db(),pid=productId.value,existing=d.products.find(p=>p.id===pid),image=existing?.image||'';if(pImage.files[0])image=await dataURL(pImage.files[0]);let p={id:pid||crypto.randomUUID(),name:pName.value.trim(),barcode:pBarcode.value.trim(),price:+pPrice.value,cost:+pCost.value||0,qty:+pQty.value,low:+pLow.value||0,expiry:pExpiry.value,category:pCategory.value,image};if(p.barcode&&d.products.some(x=>x.barcode===p.barcode&&x.id!==p.id)){toast('Barcode already assigned');return}if(existing)d.products=d.products.map(x=>x.id===pid?p:x);else d.products.push(p);save(d);toast('Product saved');setTimeout(()=>location.href='products.html',450)})}function showPrice(code){let p=db().products.find(x=>x.barcode.trim()===String(code).trim());scanResult.innerHTML=p?`<div class="result-card"><span class="badge">Product found</span><h2>${esc(p.name)}</h2><p class="muted">${esc(p.category)} · Barcode ${esc(p.barcode)}</p><div class="eyebrow" style="margin-top:18px">SELLING PRICE</div><div class="result-price">${money(p.price)}</div><p class="muted">Available stock: <b>${p.qty}</b></p><p class="muted">Stock status: ${status(p)}</p><a class="secondary-btn" href="add-product.html?id=${p.id}">Edit product</a></div>`:`<div class="result-card"><span class="badge danger">Not registered</span><h3>Product not found</h3><p class="muted">Barcode: ${esc(code)}</p><a class="primary-btn" href="add-product.html?barcode=${encodeURIComponent(code)}">Add this product</a></div>`;icons()}let html5Scanner=null,scannerRunning=false,scanLocked=false;
@@ -226,7 +227,8 @@ async function setupProduct(){
   const product={id:id||crypto.randomUUID(),name:pName.value.trim(),barcode:pBarcode.value.trim(),price:+pPrice.value,cost:+pCost.value||0,qty:+pQty.value,low:+pLow.value||0,expiry:pExpiry.value,category:pCategory.value,image};
   if(product.barcode&&data.products.some(item=>item.barcode===product.barcode&&item.id!==product.id)){toast('Barcode already assigned');return}
   if(existing)data.products=data.products.map(item=>item.id===id?product:item);else data.products.push(product);
-  await save(data);toast('Product saved');setTimeout(()=>location.href='products.html',450);
+  if(!await save(data))return;
+  toast('Product saved');setTimeout(()=>location.href='products.html',450);
  });
 }
 
@@ -273,6 +275,24 @@ async function migrateLegacyData(){
   localStorage.removeItem('bafanaTuckshopDB_v1');localStorage.removeItem('bafanaStoreSettings');
   status.textContent='Existing records were imported and removed from this browser.';
  }catch(error){status.textContent=error.message}
+}
+
+async function completeSale(event){
+ event.preventDefault();
+ if(!saleCart.length){toast('Add products before checkout');return}
+ const data=db();
+ for(const item of saleCart){
+  const product=data.products.find(candidate=>candidate.id===item.productId);
+  if(!product||Number(product.qty)<item.qty){toast('Stock changed for '+item.name+'. Please review the cart.');return}
+ }
+ const now=new Date(),sale={id:crypto.randomUUID(),receiptNo:'BT-'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+String(now.getTime()).slice(-6),date:now.toISOString(),paymentMethod:document.getElementById('paymentMethod').value,items:saleCart.map(item=>({...item,lineTotal:item.price*item.qty})),subtotal:cartTotal(),total:cartTotal()};
+ sale.items.forEach(item=>{const product=data.products.find(candidate=>candidate.id===item.productId);product.qty=Number(product.qty)-item.qty});
+ data.sales=data.sales||[];data.sales.push(sale);
+ if(!await save(data))return;
+ saleCart=[];renderCart();
+ document.getElementById('saleSuccess').hidden=false;
+ document.getElementById('saleSuccess').innerHTML=`<div class="result-card"><span class="badge">Sale completed</span><h2>Payment recorded</h2><p class="muted">${esc(sale.receiptNo)} · ${new Date(sale.date).toLocaleString()}</p><div class="result-price">${money(sale.total)}</div><p class="muted">Payment: ${esc(sale.paymentMethod.toUpperCase())}</p><div class="form-actions"><button class="secondary-btn" onclick="printSale('${sale.id}')"><i data-lucide="printer"></i> Print receipt</button><a class="primary-btn" href="purchase-history.html">View history</a></div></div>`;
+ toast('Sale completed and stock updated');icons();
 }
 
 dataReady.then(()=>{

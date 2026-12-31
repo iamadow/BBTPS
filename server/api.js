@@ -29,7 +29,7 @@ function sameOrigin(req, res, next) {
   const origin = req.get('origin');
   if (origin) {
     try {
-      if (new URL(origin).host !== req.get('host')) {
+      if (new URL(origin).origin !== `${req.protocol}://${req.get('host')}`) {
         return res.status(403).json({ error: 'Request origin rejected' });
       }
     } catch {
@@ -42,6 +42,7 @@ function sameOrigin(req, res, next) {
 function createApiApp(databaseCheck = checkDatabase, store = { migrateShopData, readShopData, writeShopData }) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use('/api', express.json({ limit: '12mb' }));
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
