@@ -8,7 +8,6 @@ const {
   setSessionCookie
 } = require('./auth');
 
-const EMPTY_DATA = { products: [], customers: [], credits: [], entries: [], sales: [], settings: {} };
 const loginAttempts = new Map();
 
 function validData(data) {
@@ -28,8 +27,14 @@ function validData(data) {
 
 function sameOrigin(req, res, next) {
   const origin = req.get('origin');
-  if (origin && new URL(origin).host !== req.get('host')) {
-    return res.status(403).json({ error: 'Request origin rejected' });
+  if (origin) {
+    try {
+      if (new URL(origin).host !== req.get('host')) {
+        return res.status(403).json({ error: 'Request origin rejected' });
+      }
+    } catch {
+      return res.status(403).json({ error: 'Request origin rejected' });
+    }
   }
   next();
 }

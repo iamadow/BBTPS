@@ -1,19 +1,22 @@
 # Bafana Tuckshop Management System
 
 ## Run locally
-Extract the ZIP, open the folder in VS Code, then use Live Server. Open `index.html`. Camera scanning requires HTTPS or localhost, browser camera permission, and an internet connection to load HTML5-QRCode from its CDN.
+Run the app through its Node.js server; opening `index.html` with Live Server is no longer supported because shop data and sign-in are handled by the backend. Camera scanning requires HTTPS or localhost, browser camera permission, and an internet connection to load HTML5-QRCode from its CDN.
 
-The optional backend foundation requires Node.js 22. Run `npm ci`, copy `.env.example` to `.env`, set `DATABASE_URL` to your Neon connection string, then run `npm start` and open `http://localhost:3000`. Never commit `.env` or share its contents. `npm test` runs the foundation tests and `npm run build` prepares the frontend in the ignored `public` directory.
+Use Node.js 22. Run `npm ci`, copy `.env.example` to `.env`, and set:
+- `DATABASE_URL` to your Neon PostgreSQL connection string with TLS enabled.
+- `SHOP_USERNAME` and `SHOP_PASSWORD` to the single shop account credentials.
+- `SESSION_SECRET` to a unique random value of at least 32 characters (for example, generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`).
 
-`GET /api/health` returns `{"status":"ok"}` when the database responds, or HTTP 503 with `{"status":"unavailable"}` when it does not. The health endpoint does not expose connection details.
+Run `npm start` and open `http://localhost:3000`. Keep `.env` secret and never commit or share it. `npm test` runs the tests and `npm run build` prepares the frontend in the ignored `public` directory.
+
+The first authenticated visit creates the shop data table in PostgreSQL. All product, customer, credit, bookkeeping, and sales records are stored in that database. The site uses an HTTP-only, same-site session cookie; sessions expire after eight hours. API updates use version checks to reject stale writes from another device instead of silently overwriting them. `GET /api/health` returns `{"status":"ok"}` when the database responds, or HTTP 503 with `{"status":"unavailable"}` when it does not.
 
 ## Vercel setup
-Set the project root to the repository root and configure `DATABASE_URL` as a sensitive environment variable for the intended Vercel environments, using a Neon connection string with TLS enabled. Deploy the project and check `/api/health` over HTTPS. The build copies only frontend HTML, CSS and JavaScript into the static output; `/api/health` is a separate serverless function. Configure `DATABASE_URL` in the deployment environment rather than committing it.
+Set the project root to the repository root and configure `DATABASE_URL`, `SHOP_USERNAME`, `SHOP_PASSWORD`, and `SESSION_SECRET` as sensitive environment variables for the intended Vercel environments. Deploy over HTTPS and check `/api/health`. The build copies frontend files to the static output; `/api/health` and the authenticated data APIs are serverless functions. Never commit deployment secrets.
 
-The backend foundation does not yet provide authentication or store application data. A successful health check only confirms that the deployed function can connect to the database; it does not mean the POS is ready for shared or production use.
-
-## Back up existing browser data
-Before changing browsers or migrating data, use the browser's developer tools on the existing site to copy the values of the `bafanaTuckshopDB_v1` and `bafanaStoreSettings` Local Storage entries into a secure backup. Repeat for each device and browser profile that contains data. These records may contain sensitive business and customer information. No import or migration has been implemented yet.
+## Import data from the old version
+Sign in on a browser profile that contains the previous app's data and open Settings. Choose **Import existing data** to upload its records to the database. Import is accepted only once and only while the online shop has no records. After a successful import, the two legacy browser-storage entries are removed from that browser. Repeat only if you had separate records in other browsers/devices, and do so before adding online records; the import cannot merge into a non-empty shop. Customer and business records are sensitive.
 
 ## Pages
 - `index.html` — dashboard
@@ -26,8 +29,9 @@ Before changing browsers or migrating data, use the browser's developer tools on
 - `credit-book.html` — customer credit and payment status
 - `bookkeeping.html` — manual income/expense cashbook
 - `best-selling.html` — product ranking calculated from completed sales
-- `settings.html` — store profile and local reset
+- `login.html` — single shop account sign-in
+- `settings.html` — store profile and one-time legacy data import
 
 ## Important limitations
-This remains a frontend prototype using LocalStorage on one browser/device. It does not sync between sellers/devices. A shared backend/database and seller accounts are required for multi-device use. Do not rely on it as the only copy of business records.
+This is a single-shop account, not a multi-seller role system. Keep database backups; do not rely on the app as the only copy of business records.
 Bookkeeping is still a manual cashbook; completed POS sales are stored in sales history and are not automatically duplicated into bookkeeping income. The barcode camera uses HTML5-QRCode from a CDN.
