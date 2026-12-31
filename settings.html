@@ -1,1 +1,61 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#A1D6E2"><title>Settings | Bafana Tuckshop</title><link rel="stylesheet" href="styles.css"><script src="https://unpkg.com/lucide@latest"></script></head><body><div class="app-shell"><header class="topbar"><a class="back-btn" href="index.html"><i data-lucide="arrow-left"></i></a><div class="top-title"><b>Settings</b><small>Bafana Tuckshop</small></div><a class="icon-btn" href="settings.html"><i data-lucide="settings"></i></a></header><main class="page"><section class="page-intro"><p class="eyebrow">STORE PROFILE</p><h1>Settings</h1><p class="muted">Update your shop contact and address details.</p></section><form id="settingsForm" class="form-card"><label>Shop name</label><input id="sName" value="Bafana Tuckshop"><label>Phone numbers</label><input id="sPhone" value="073 824 2500 / 069 954 6073"><label>Email</label><input id="sEmail" type="email" value="Fishal143@gmail.com"><label>Address</label><textarea id="sAddress" rows="3">Gold Avenue Street, 6700 Platinum Village, Freedom Park, Rustenburg, North West, South Africa</textarea><button class="primary-btn" type="submit">Save store details</button></form><div class="list-card" style="margin-top:15px"><b>Data & privacy</b><p class="hint">This starter version saves data in this browser on this device. It does not sync between sellers or devices. A shared online database and user accounts are needed for multi-seller use.</p></div><div class="danger-zone"><b>Reset demo data</b><p class="hint">This removes products, customers, credit and bookkeeping data from this browser.</p><button class="danger-btn" onclick="if(confirm('Delete all local demo data?')){localStorage.removeItem('bafanaTuckshopDB_v1');toast('Local data cleared')}">Clear local data</button></div></main><nav class="bottom-nav"><a href="index.html"><i data-lucide="house"></i><span>Home</span></a><a href="products.html"><i data-lucide="package"></i><span>Products</span></a><a href="sales.html"><i data-lucide="shopping-cart"></i><span>Selling</span></a><a href="purchase-history.html"><i data-lucide="receipt-text"></i><span>History</span></a><a href="credit-book.html"><i data-lucide="book-user"></i><span>Credit</span></a><a href="best-selling.html"><i data-lucide="trending-up"></i><span>Best</span></a><a href="scan.html"><i data-lucide="scan-barcode"></i><span>Scan</span></a></nav></div><div id="toast" class="toast"></div><script src="app.js"></script><script>setupSettings();</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#A1D6E2">
+  <title>Settings | Bafana Tuckshop</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="back-btn" href="index.html"><i data-lucide="arrow-left"></i></a>
+      <div class="top-title"><b>Settings</b><small>Bafana Tuckshop</small></div>
+      <a class="icon-btn" href="settings.html"><i data-lucide="settings"></i></a>
+    </header>
+    <main class="page">
+      <section class="page-intro">
+        <p class="eyebrow">STORE PROFILE</p>
+        <h1>Settings</h1>
+        <p class="muted">Update your shop contact and address details.</p>
+      </section>
+      <form id="settingsForm" class="form-card">
+        <label for="sName">Shop name</label>
+        <input id="sName" value="Bafana Tuckshop">
+        <label for="sPhone">Phone numbers</label>
+        <input id="sPhone" value="073 824 2500 / 069 954 6073">
+        <label for="sEmail">Email</label>
+        <input id="sEmail" type="email" value="Fishal143@gmail.com">
+        <label for="sAddress">Address</label>
+        <textarea id="sAddress" rows="3">Gold Avenue Street, 6700 Platinum Village, Freedom Park, Rustenburg, North West, South Africa</textarea>
+        <button class="primary-btn" type="submit">Save store details</button>
+      </form>
+      <div class="list-card" style="margin-top:15px">
+        <b>Online shop data</b>
+        <p class="hint">Your records are saved to the shop database and require your account to access.</p>
+      </div>
+      <section class="list-card" style="margin-top:15px">
+        <b>Import existing browser data</b>
+        <p class="hint">Import records from this browser's previous app version, once, while the online shop is empty.</p>
+        <button class="secondary-btn" id="migrateLegacyData" type="button">Import existing data</button>
+        <p class="hint" id="migrationStatus" aria-live="polite"></p>
+      </section>
+      <button class="secondary-btn" id="logout" type="button" style="margin-top:15px">Sign out</button>
+    </main>
+    <nav class="bottom-nav">
+      <a href="index.html"><i data-lucide="house"></i><span>Home</span></a>
+      <a href="products.html"><i data-lucide="package"></i><span>Products</span></a>
+      <a href="sales.html"><i data-lucide="shopping-cart"></i><span>Selling</span></a>
+      <a href="purchase-history.html"><i data-lucide="receipt-text"></i><span>History</span></a>
+      <a href="credit-book.html"><i data-lucide="book-user"></i><span>Credit</span></a>
+      <a href="best-selling.html"><i data-lucide="trending-up"></i><span>Best</span></a>
+      <a href="scan.html"><i data-lucide="scan-barcode"></i><span>Scan</span></a>
+    </nav>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+  <script>setupSettings();</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#A1D6E2">
+  <title>Sign in | Bafana Tuckshop</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <main class="page">
+    <section class="page-intro">
+      <p class="eyebrow">BAFANA TUCKSHOP</p>
+      <h1>Sign in</h1>
+      <p class="muted">Sign in to access your shop and its records.</p>
+    </section>
+    <form id="loginForm" class="form-card">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <p id="loginError" class="hint" role="alert"></p>
+      <button class="primary-btn" type="submit">Sign in</button>
+    </form>
+  </main>
+  <script>
+    const form=document.getElementById('loginForm');
+    const error=document.getElementById('loginError');
+    const next=new URLSearchParams(location.search).get('next');
+    const destination=next&&next.startsWith('/')&&!next.startsWith('//')&&!next.startsWith('/login')?next:'index.html';
+    fetch('/api/auth/session',{cache:'no-store'}).then(response=>{
+      if(response.ok)location.replace(destination);
+      if(response.status===503)error.textContent='Shop login is not configured on the server.';
+    }).catch(()=>{error.textContent='Could not reach the shop server.'});
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      error.textContent='';
+      try{
+        const response=await fetch('/api/auth/login',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({username:form.username.value,password:form.password.value})
+        });
+        const result=await response.json();
+        if(!response.ok)throw new Error(result.error||'Sign-in failed.');
+        location.replace(destination);
+      }catch(e){error.textContent=e.message}
+    });
+  </script>
+</body>
+</html>
